@@ -29,8 +29,7 @@
     <rect x="272" y="217" width="32" height="4" rx="2" fill="#2b2e35"/>
     <rect x="272" y="217" width="22.72" height="4" rx="2" fill="#d98a2b"/>
     <text x="341" y="222.96" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="500" text-anchor="end" fill="#f9fafb">71%</text>
-  </g><line x1="244" y1="211" x2="244" y2="227" stroke="rgba(255,255,255,0.09)"/><rect x="36" y="246" width="312" height="42" rx="10" fill="#1f2126"/><circle cx="58" cy="267" r="2.2" fill="#f9fafb"/><circle cx="67" cy="267" r="2.2" fill="#f9fafb"/><circle cx="76" cy="267" r="2.2" fill="#f9fafb"/><text x="90" y="272" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" fill="#f9fafb">More</text><rect x="230" y="254" width="118" height="26" rx="13" fill="rgba(217,138,43,0.14)"/><g transform="translate(239,261)" stroke="#d98a2b" stroke-width="1.6" fill="none" stroke-linecap="round">
-    <path d="M7 2.5L1.5 12h11z"/><line x1="7" y1="5.8" x2="7" y2="8.8"/><circle cx="7" cy="10.6" r="0.4" fill="#d98a2b"/></g><text x="260" y="271" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#d98a2b">Disconnected</text>
+  </g><line x1="244" y1="211" x2="244" y2="227" stroke="rgba(255,255,255,0.09)"/><rect x="36" y="246" width="312" height="42" rx="10" fill="#1f2126"/><circle cx="58" cy="267" r="2.2" fill="#f9fafb"/><circle cx="67" cy="267" r="2.2" fill="#f9fafb"/><circle cx="76" cy="267" r="2.2" fill="#f9fafb"/><text x="90" y="272" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" fill="#f9fafb">More</text>
   
   <g>
     <path d="M384 214 l-12 9 12 9z" fill="#22242a"/>
@@ -47,5 +46,5 @@
     <text x="416" y="202" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#adb2b8">путь: /workspace</text>
     <text x="404" y="240" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" fill="#adb2b8">тултип при наведении на метр</text>
   </g>
-  <text x="24" y="352" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" fill="#8a8f98">строка метрик живёт над кнопкой More и не смещает её — даже с индикатором реконнекта</text>
+  <text x="24" y="352" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" fill="#8a8f98">строка метрик живёт над кнопкой More и не смещает её</text>
 </svg>
