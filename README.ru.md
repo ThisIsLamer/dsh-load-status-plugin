@@ -4,7 +4,7 @@
 
 Плагин для [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (Web-профиль): метрики нагрузки сервера в футере сайдбара — стройной строкой над кнопкой **More**.
 
-![Скриншот: метрики в сайдбаре и тултип](docs/screenshot.ru.svg?v=2)
+![Скриншот: метрики в сайдбаре и тултип](docs/screenshot.ru.svg)
 
 > npm-имя пакета — `dsh-server-metrics`; репозиторий — `ThisIsLamer/dsh-load-status-plugin`.
 
