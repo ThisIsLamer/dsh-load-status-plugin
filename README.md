@@ -4,7 +4,7 @@
 
 A [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) plugin (Web profile): server load metrics in the sidebar footer — in the slim row above the **More** button.
 
-![Screenshot: metrics in the sidebar and a tooltip](docs/screenshot.svg)
+![Screenshot: metrics in the sidebar and a tooltip](docs/screenshot.svg?v=2)
 
 > The npm package name is `dsh-server-metrics`; the repository is `ThisIsLamer/dsh-load-status-plugin`.
 
