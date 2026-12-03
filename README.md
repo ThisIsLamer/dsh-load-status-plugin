@@ -1,83 +1,85 @@
 # dsh-server-metrics
 
-Плагин для [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (Web-профиль): метрики нагрузки сервера в футере сайдбара — строкой над кнопкой **More**.
+**[English](README.md)** · [Русский](README.ru.md)
 
-![Скриншот: метрики в сайдбаре и тултип](docs/screenshot.svg)
+A [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) plugin (Web profile): server load metrics in the sidebar footer — in the slim row above the **More** button.
 
-> npm-имя пакета — `dsh-server-metrics`; репозиторий — `ThisIsLamer/dsh-load-status-plugin`.
+![Screenshot: metrics in the sidebar and a tooltip](docs/screenshot.svg)
 
-Три компактных метра на всю ширину строки, каждый — иконка, тонкий прогресс-бар и процент:
+> The npm package name is `dsh-server-metrics`; the repository is `ThisIsLamer/dsh-load-status-plugin`.
 
-- **ЦП** — загрузка процессора (доля занятых счётчиков ядер между опросами);
-- **ОЗУ** — занятая память (из `/proc/meminfo`, с учётом reclaimable-кэша);
-- **Диск** — занято место в файловой системе выбранной директории (по умолчанию `/workspace`).
+Three compact meters stretched across the full row width, each an icon, a thin progress bar, and a percentage:
 
-Цвет полосы и иконки — по нагрузке: зелёный < 60%, оранжевый < 85%, красный ≥ 85%. При наведении — тултип с деталями (ядра, ГБ использовано/всего, путь). Обновление раз в 5 секунд; при сбое опроса показываются последние значения. Метрики не пересекаются со штатными элементами: кнопка More и индикатор реконнекта остаются на своей строке без смещений.
+- **CPU** — processor load (the busy share of core counters between polls);
+- **RAM** — memory in use (from `/proc/meminfo`, accounting for reclaimable cache);
+- **Disk** — filesystem usage of the configured directory (default `/workspace`).
 
-## Установка
+The bar and icon are colored by load: green below 60%, orange below 85%, red at 85% and above. Hovering shows a tooltip with details (cores, GB used/total, watched path). Readings refresh every 5 seconds; a failed poll keeps the last values instead of blinking. The metrics never interfere with native controls: the More button and the reconnect indicator keep their own row, unshifted.
 
-Плагин ставится как обычный npm-пакет — из git-репозитория или из npm-реестра.
+## Installation
 
-### Через CLI харнесса (рекомендуется)
+The plugin installs like a normal npm package — from a git repository or an npm registry.
+
+### Through the harness CLI (recommended)
 
 ```sh
 dsh plugin --profile web add github:ThisIsLamer/dsh-load-status-plugin
-# или полный URL:
+# or the full URL:
 dsh plugin --profile web add https://github.com/ThisIsLamer/dsh-load-status-plugin.git
 ```
 
-CLI сам пропишет зависимость в профиль, добавит бандл в список `dsh.profile.bundles` и перезагрузит композицию (при живом HMR — без рестарта). Обнови страницу браузера (F5) — в сайдбаре появится строка метрик.
+The CLI records the dependency in the profile, appends the bundle to `dsh.profile.bundles`, and reloads the composition (with live HMR — no restart). Refresh the browser page (F5) and the metrics row appears in the sidebar.
 
-### Через Web-интерфейс
+### Through the Web UI
 
-Открой **Plugins → Installed**, укажи spec для установки (`github:ThisIsLamer/dsh-load-status-plugin` или git-URL) и подтверди установку.
+Open **Plugins → Installed**, enter the install spec (`github:ThisIsLamer/dsh-load-status-plugin` or the git URL), and confirm the installation.
 
-### Вручную через pnpm
+### Manually with pnpm
 
 ```sh
 cd "$DSH_HOME/profiles/web"
 pnpm add github:ThisIsLamer/dsh-load-status-plugin
 ```
 
-и добавь `"dsh-server-metrics"` в конец массива `dsh.profile.bundles` в `package.json` профиля, затем перезапусти харнесс (или коснись `package.json` при включённом HMR).
+then append `"dsh-server-metrics"` to the `dsh.profile.bundles` array in the profile's `package.json` and restart the harness (or touch `package.json` with HMR enabled).
 
-### Из npm-реестра
+### From an npm registry
 
-Если пакет опубликован в реестр:
+If the package is published to a registry:
 
 ```sh
 dsh plugin --profile web add dsh-server-metrics
 ```
 
-## Настройка
+## Configuration
 
-Опционально — в `cordis.patch.yml` профиля:
+Optional, in the profile's `cordis.patch.yml`:
 
 ```yaml
 - id: server-metrics
   name: dsh-server-metrics
   config:
-    diskPath: /workspace   # директория, чья файловая система показывается в метре «Диск»
+    diskPath: /workspace   # directory whose filesystem the Disk meter reports
 ```
 
-## Требования
+## Requirements
 
-- DeepSeek Harness с Web-профилем (dsh-base + dsh-web-app);
+- DeepSeek Harness with the Web profile (dsh-base + dsh-web-app);
 - Node.js ≥ 18.15 (`fs.statfs`);
-- метка `dsh-skill-manager`/`dsh-task-board` в bundles не нужна — только `dsh-server-metrics`.
+- no other bundle markers needed — only `dsh-server-metrics`.
 
-## Разработка и тесты
+## Development and tests
 
 ```sh
 pnpm install
 pnpm test
 ```
 
-- `test/load.mjs` — загрузка хост-половины в настоящий Cordis и проверка маршрута метрик на реальной машине;
-- `test/smoke.mjs` — рендер клиентской половины на мини-React: три метра, тултипы, перерисовка, rail-режим, устойчивость к сбоям.
+- `test/load.mjs` — loads the host half into a real Cordis Context and checks the metrics route against the actual machine;
+- `test/smoke.mjs` — renders the browser half with a miniature React: three meters, tooltips, repaint, rail mode, failure tolerance.
 
-Структура: `index.js` — хост-половина (маршрут `GET /api/server-metrics/state`), `client.js` — браузерная половина (слот `sidebar.footer.action`).
+Structure: `index.js` is the host half (the `GET /api/server-metrics/state` route), `client.js` is the browser half (the `sidebar.footer.action` slot).
 
-## Лицензия
+## License
 
 MIT
