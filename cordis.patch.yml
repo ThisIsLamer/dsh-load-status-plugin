@@ -1,0 +1,3 @@
+- insert:
+    - id: server-metrics
+      name: 'dsh-server-metrics'
