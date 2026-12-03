@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Server Metrics",
-    "description": "Server load in the sidebar footer: CPU, RAM, and /workspace disk usage as ring gauges with percentage text inside, colored by load, with detail tooltips."
+    "description": "Server load in the sidebar footer: CPU, RAM, and /workspace disk usage as ring gauges with percentage text inside, colored by load, with detail tooltips.",
+    "detail": "docs/DETAIL.md"
   }
 }

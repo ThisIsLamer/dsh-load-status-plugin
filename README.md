@@ -2,6 +2,10 @@
 
 Плагин для [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (Web-профиль): метрики нагрузки сервера в футере сайдбара — строкой над кнопкой **More**.
 
+![Скриншот: метрики в сайдбаре и тултип](docs/screenshot.svg)
+
+> npm-имя пакета — `dsh-server-metrics`; репозиторий — `ThisIsLamer/dsh-load-status-plugin`.
+
 Три компактных метра на всю ширину строки, каждый — иконка, тонкий прогресс-бар и процент:
 
 - **ЦП** — загрузка процессора (доля занятых счётчиков ядер между опросами);
@@ -17,22 +21,22 @@
 ### Через CLI харнесса (рекомендуется)
 
 ```sh
-dsh plugin --profile web add github:USER/dsh-server-metrics
+dsh plugin --profile web add github:ThisIsLamer/dsh-load-status-plugin
 # или полный URL:
-dsh plugin --profile web add https://github.com/USER/dsh-server-metrics.git
+dsh plugin --profile web add https://github.com/ThisIsLamer/dsh-load-status-plugin.git
 ```
 
 CLI сам пропишет зависимость в профиль, добавит бандл в список `dsh.profile.bundles` и перезагрузит композицию (при живом HMR — без рестарта). Обнови страницу браузера (F5) — в сайдбаре появится строка метрик.
 
 ### Через Web-интерфейс
 
-Открой **Plugins → Installed**, укажи spec для установки (`github:USER/dsh-server-metrics` или git-URL) и подтверди установку.
+Открой **Plugins → Installed**, укажи spec для установки (`github:ThisIsLamer/dsh-load-status-plugin` или git-URL) и подтверди установку.
 
 ### Вручную через pnpm
 
 ```sh
 cd "$DSH_HOME/profiles/web"
-pnpm add github:USER/dsh-server-metrics
+pnpm add github:ThisIsLamer/dsh-load-status-plugin
 ```
 
 и добавь `"dsh-server-metrics"` в конец массива `dsh.profile.bundles` в `package.json` профиля, затем перезапусти харнесс (или коснись `package.json` при включённом HMR).

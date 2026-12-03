@@ -13,11 +13,12 @@
     "./icon": "./icon.svg"
   },
   "files": [
-    "index.js",
     "client.js",
     "cordis.patch.yml",
-    "locale/*.json",
-    "icon.svg"
+    "docs",
+    "icon.svg",
+    "index.js",
+    "locale/*.json"
   ],
   "dsh": {
     "bundle": {
@@ -40,5 +41,9 @@
   "dependencies": {
     "@deepseek-ai/schemastery": "^3.18.4"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ThisIsLamer/dsh-load-status-plugin.git"
+  }
 }
