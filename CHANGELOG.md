@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1
+
+- Add a GitHub Actions workflow: pushing a `v*` tag now publishes a GitHub
+  Release whose notes are the matching section of this changelog.
+
 ## 1.2.0
 
 - Tooltips now open on tap on touch devices (a second tap, a tap outside the

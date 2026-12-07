@@ -1,0 +1,36 @@
+name: Release
+
+# Publishing a version tag is the release trigger: the workflow turns the tag
+# into a GitHub Release whose notes are the matching CHANGELOG section.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="${TAG#v}"
+          notes="$(awk -v v="$version" '
+            /^## / { if (p) exit; if (substr($0, 4) == v) { p = 1; next } }
+            p { print }
+          ' CHANGELOG.md)"
+          if [ -z "$(printf '%s' "$notes" | tr -d '[:space:]')" ]; then
+            echo "No CHANGELOG section for $version; letting GitHub generate notes."
+            gh release create "$TAG" --title "$TAG" --generate-notes
+          else
+            printf '%s\n' "$notes" > /tmp/notes.md
+            gh release create "$TAG" --title "$TAG" --notes-file /tmp/notes.md
+          fi
