@@ -61,8 +61,7 @@ window.__ModuleLoader__.load({
 /* The strip is in normal flow (flex:0 0 auto) and never positioned, so it can
    only take height from the list above it — it can never overlap it. */
 .ssm-row{display:flex;align-items:center;width:100%;flex:0 0 auto;gap:0;
-  padding:1px 2px;border-top:.5px solid var(--dsw-alias-border-l4);
-  background:var(--dsw-specific-sidebar-fill)}
+  padding:1px 2px;background:var(--dsw-specific-sidebar-fill)}
 .ssm-meter{flex:1;min-width:0;display:flex;align-items:center;gap:7px;height:22px;padding:0 7px;border-radius:8px;cursor:default}
 .ssm-meter+.ssm-meter{border-left:.5px solid var(--dsw-alias-border-l4)}
 .ssm-meter:hover{background:var(--dsw-alias-interactive-bg-hover)}
