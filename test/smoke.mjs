@@ -315,4 +315,11 @@ assert.equal(meters.length, 3, 'meters survive a failed poll');
 const railTree = await mini.renderLoop(mini.React.createElement(ServerMetrics, propsOf({ wide: false })));
 assert.equal(railTree, null, 'rail mode renders nothing');
 
+// The strip must stay in normal flow: compact on phones, never positioned.
+const cssBlock = source.slice(source.indexOf('const CSS ='), source.indexOf('// ------', source.indexOf('const CSS =')));
+assert.match(cssBlock, /\.ssm-row\{[^}]*flex:0 0 auto/, 'the strip does not shrink or grow');
+assert.match(cssBlock, /@media \(max-width:520px\),\(max-height:760px\)/, 'compact mode for phones and short viewports');
+assert.match(cssBlock, /@media \(max-height:640px\)/, 'hairline mode for very short screens');
+assert.doesNotMatch(cssBlock, /position:absolute|position:fixed|z-index/, 'no overlay positioning in the strip');
+
 console.log('client smoke test passed');

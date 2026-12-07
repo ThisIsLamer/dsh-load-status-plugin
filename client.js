@@ -58,7 +58,11 @@ window.__ModuleLoader__.load({
     };
 
     const CSS = `
-.ssm-row{display:flex;align-items:center;width:100%;flex:none;gap:0;padding:1px 2px}
+/* The strip is in normal flow (flex:0 0 auto) and never positioned, so it can
+   only take height from the list above it — it can never overlap it. */
+.ssm-row{display:flex;align-items:center;width:100%;flex:0 0 auto;gap:0;
+  padding:1px 2px;border-top:.5px solid var(--dsw-alias-border-l4);
+  background:var(--dsw-specific-sidebar-fill)}
 .ssm-meter{flex:1;min-width:0;display:flex;align-items:center;gap:7px;height:22px;padding:0 7px;border-radius:8px;cursor:default}
 .ssm-meter+.ssm-meter{border-left:.5px solid var(--dsw-alias-border-l4)}
 .ssm-meter:hover{background:var(--dsw-alias-interactive-bg-hover)}
@@ -67,6 +71,23 @@ window.__ModuleLoader__.load({
 .ssm-track{flex:1;min-width:0;height:4px;border-radius:2px;background:var(--dsw-alias-interactive-bg-hover);overflow:hidden}
 .ssm-fill{display:block;height:100%;border-radius:inherit;transition:width .4s ease}
 .ssm-value{flex:none;min-width:33px;text-align:right;font-size:11px;font-weight:500;line-height:14px;font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-primary)}
+/* Narrow phones and short viewports: the strip shrinks to a slim 16px line so
+   the session list keeps almost all of its height. */
+@media (max-width:520px),(max-height:760px){
+  .ssm-row{padding:0 1px}
+  .ssm-meter{gap:5px;height:16px;padding:0 4px;border-radius:6px}
+  .ssm-icon svg{width:11px;height:11px}
+  .ssm-track{height:3px}
+  .ssm-value{min-width:26px;font-size:10px;line-height:12px}
+}
+/* Very short screens (landscape phones, small windows): drop the icons and keep
+   only the bars and numbers, so the strip is a 14px hairline. */
+@media (max-height:640px){
+  .ssm-icon{display:none}
+  .ssm-meter{gap:4px;height:14px;padding:0 3px}
+  .ssm-track{height:2px}
+  .ssm-value{min-width:24px;font-size:9.5px;line-height:11px}
+}
 `;
 
     // ---------------------------------------------------------------------

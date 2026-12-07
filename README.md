@@ -14,6 +14,8 @@ Three compact meters stretched across the full row width, each an icon, a thin p
 - **RAM** — memory in use (from `/proc/meminfo`, accounting for reclaimable cache);
 - **Disk** — filesystem usage of the configured directory (default `/workspace`).
 
+On phones and short viewports the strip switches to a compact 16 px line (bars and percentages only below 640 px of height), so it takes almost no room from the session list. It always sits in normal flow — it never overlaps the list or the **More** button.
+
 The bar and icon are colored by load: green below 60%, orange below 85%, red at 85% and above. Hovering shows a tooltip with details (cores, GB used/total, watched path). Readings refresh every 5 seconds; a failed poll keeps the last values instead of blinking. The metrics never interfere with native controls: the More button and the reconnect indicator keep their own row, unshifted.
 
 ## Installation
