@@ -62,7 +62,7 @@ window.__ModuleLoader__.load({
    only take height from the list above it — it can never overlap it. */
 .ssm-row{display:flex;align-items:center;width:100%;flex:0 0 auto;gap:0;
   padding:1px 2px;background:var(--dsw-specific-sidebar-fill)}
-.ssm-meter{flex:1;min-width:0;display:flex;align-items:center;gap:7px;height:22px;padding:0 7px;border-radius:8px;cursor:default}
+.ssm-meter{position:relative;flex:1;min-width:0;display:flex;align-items:center;gap:7px;height:22px;padding:0 7px;border-radius:8px;cursor:default}
 .ssm-meter+.ssm-meter{border-left:.5px solid var(--dsw-alias-border-l4)}
 .ssm-meter:hover{background:var(--dsw-alias-interactive-bg-hover)}
 .ssm-meter:focus-visible{outline:2px solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary));outline-offset:-2px}
@@ -70,6 +70,15 @@ window.__ModuleLoader__.load({
 .ssm-track{flex:1;min-width:0;height:4px;border-radius:2px;background:var(--dsw-alias-interactive-bg-hover);overflow:hidden}
 .ssm-fill{display:block;height:100%;border-radius:inherit;transition:width .4s ease}
 .ssm-value{flex:none;min-width:33px;text-align:right;font-size:11px;font-weight:500;line-height:14px;font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-primary)}
+/* Tap/hover bubble: anchored to its meter, never wider than the sidebar. */
+.ssm-pop{position:absolute;bottom:calc(100% + 6px);z-index:40;min-width:140px;max-width:230px;
+  background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-layer-1,#22242a));color:var(--dsw-alias-label-primary);
+  border:.5px solid var(--dsw-alias-border-l3);border-radius:10px;padding:8px 10px;text-align:left;
+  font-size:12px;line-height:16px;font-weight:400;white-space:normal;
+  box-shadow:0 8px 24px rgba(0,0,0,.24);pointer-events:none}
+.ssm-pop0{left:0}
+.ssm-pop1{left:50%;transform:translateX(-50%)}
+.ssm-pop2{right:0}
 /* Narrow phones and short viewports: the strip shrinks to a slim 16px line so
    the session list keeps almost all of its height. */
 @media (max-width:520px),(max-height:760px){
@@ -158,21 +167,76 @@ window.__ModuleLoader__.load({
         return response.json();
       };
 
-      /** One meter section: icon, thin progress bar, percentage, tooltip. */
-      function Meter({ percent, tip, icon }) {
+      /** Hover only exists for real pointers; touch and pen use tap instead. */
+      const HOVER_QUERY = '(hover: hover) and (pointer: fine)';
+
+      /** Whether the current device points with a hovering mouse. */
+      function useHoverCapable() {
+        const [canHover, setCanHover] = React.useState(() => {
+          try {
+            return typeof matchMedia === 'function' ? matchMedia(HOVER_QUERY).matches : true;
+          } catch {
+            return true;
+          }
+        });
+        React.useEffect(() => {
+          if (typeof matchMedia !== 'function') return undefined;
+          const query = matchMedia(HOVER_QUERY);
+          const update = () => setCanHover(query.matches);
+          update();
+          query.addEventListener?.('change', update);
+          return () => query.removeEventListener?.('change', update);
+        }, []);
+        return canHover;
+      }
+
+      /**
+       * One meter: icon, thin progress bar, percentage, and a details bubble.
+       * A mouse opens the bubble on hover; touch and pen open it on tap, and a
+       * second tap (or a tap outside the strip, or Escape) closes it.
+       */
+      function Meter({ percent, tip, icon, index, open, setOpen, canHover }) {
         const spec = meterSpec(percent);
         const Icon = icon;
-        return h(ui.Tooltip, { label: tip },
-          h('span', { className: 'ssm-meter', role: 'img', 'aria-label': tip, tabIndex: 0 },
-            h('span', { className: 'ssm-icon', style: { color: spec.color }, 'aria-hidden': 'true' }, h(Icon, { size: 13 })),
-            h('span', { className: 'ssm-track', 'aria-hidden': 'true' },
-              h('span', { className: 'ssm-fill', style: { width: spec.width, background: spec.color } })),
-            h('span', { className: 'ssm-value' }, spec.text)));
+        const isOpen = open === index;
+        const toggle = () => setOpen(isOpen ? null : index);
+        return h('span', {
+          className: 'ssm-meter',
+          role: 'img',
+          'aria-label': tip,
+          tabIndex: 0,
+          onPointerEnter: canHover ? () => setOpen(index) : undefined,
+          onPointerLeave: canHover ? () => setOpen(null) : undefined,
+          onFocus: canHover ? () => setOpen(index) : undefined,
+          onBlur: canHover ? () => setOpen(null) : undefined,
+          onPointerDown: (event) => {
+            // Touch and pen have no hover: the tap itself toggles the bubble.
+            if (event.pointerType === 'mouse') return;
+            event.preventDefault();
+            toggle();
+          },
+          onKeyDown: (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              toggle();
+            } else if (event.key === 'Escape') {
+              setOpen(null);
+            }
+          },
+        },
+        h('span', { className: 'ssm-icon', style: { color: spec.color }, 'aria-hidden': 'true' }, h(Icon, { size: 13 })),
+        h('span', { className: 'ssm-track', 'aria-hidden': 'true' },
+          h('span', { className: 'ssm-fill', style: { width: spec.width, background: spec.color } })),
+        h('span', { className: 'ssm-value' }, spec.text),
+        isOpen ? h('span', { className: `ssm-pop ssm-pop${index}`, role: 'tooltip' }, tip) : null);
       }
 
       /** The footer entry: polls the Host and renders the three meters. */
       function ServerMetrics({ wide }) {
         const [state, setState] = React.useState(null);
+        const [open, setOpen] = React.useState(null);
+        const row = React.useRef(null);
+        const canHover = useHoverCapable();
 
         React.useEffect(() => {
           let alive = true;
@@ -190,12 +254,29 @@ window.__ModuleLoader__.load({
           return () => { alive = false; clearInterval(timer); };
         }, []);
 
+        // Any tap outside the strip dismisses the open bubble.
+        React.useEffect(() => {
+          if (open === null) return undefined;
+          const dismiss = (event) => {
+            if (row.current !== null && row.current.contains(event.target)) return;
+            setOpen(null);
+          };
+          document.addEventListener('pointerdown', dismiss, true);
+          return () => document.removeEventListener('pointerdown', dismiss, true);
+        }, [open]);
+
         if (!wide || state === null) return null;
         const tips = tipsOf(state, t);
-        return h('span', { className: 'ssm-row' },
-          h(Meter, { percent: state.cpu.percent, tip: tips.cpu, icon: METER_ICONS.cpu }),
-          h(Meter, { percent: state.memory.percent, tip: tips.memory, icon: METER_ICONS.memory }),
-          h(Meter, { percent: state.disk.percent, tip: tips.disk, icon: METER_ICONS.disk }));
+        const meters = [
+          { percent: state.cpu.percent, tip: tips.cpu, icon: METER_ICONS.cpu },
+          { percent: state.memory.percent, tip: tips.memory, icon: METER_ICONS.memory },
+          { percent: state.disk.percent, tip: tips.disk, icon: METER_ICONS.disk },
+        ];
+        return h('span', { className: 'ssm-row', ref: row },
+          meters.map((meter, index) => h(Meter, {
+            key: index, index, open, setOpen, canHover,
+            percent: meter.percent, tip: meter.tip, icon: meter.icon,
+          })));
       }
 
       ctx.slots.inject('sidebar.footer.action', () => ctx.slots.register({

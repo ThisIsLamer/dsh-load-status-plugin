@@ -35,6 +35,14 @@ const makeElement = (tag) => ({
       this.children.push(node);
     }
   },
+  contains(node) {
+    let current = node;
+    while (current !== null && current !== undefined) {
+      if (current === this) return true;
+      current = current.parentElement;
+    }
+    return false;
+  },
   remove() {
     if (this.parentElement !== null) {
       this.parentElement.children = this.parentElement.children.filter((child) => child !== this);
@@ -44,12 +52,23 @@ const makeElement = (tag) => ({
 });
 
 const windowStub = { addEventListener: () => {}, removeEventListener: () => {} };
+const documentListeners = [];
 const documentStub = {
   baseURI: 'http://test/',
   createElement: (tag) => makeElement(tag),
   createElementNS: (_ns, tag) => makeElement(tag),
   head: { append() {} },
+  addEventListener: (type, fn) => { documentListeners.push({ type, fn }); },
+  removeEventListener: (type, fn) => {
+    const index = documentListeners.findIndex((entry) => entry.type === type && entry.fn === fn);
+    if (index >= 0) documentListeners.splice(index, 1);
+  },
 };
+/** Fire a document-level event at `target`, as a tap elsewhere on the page would. */
+const fireDocument = (type, target) => {
+  for (const entry of [...documentListeners]) if (entry.type === type) entry.fn({ target });
+};
+globalThis.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
 
 let currentSample;
 globalThis.window = windowStub;
@@ -320,6 +339,71 @@ const cssBlock = source.slice(source.indexOf('const CSS ='), source.indexOf('// 
 assert.match(cssBlock, /\.ssm-row\{[^}]*flex:0 0 auto/, 'the strip does not shrink or grow');
 assert.match(cssBlock, /@media \(max-width:520px\),\(max-height:760px\)/, 'compact mode for phones and short viewports');
 assert.match(cssBlock, /@media \(max-height:640px\)/, 'hairline mode for very short screens');
-assert.doesNotMatch(cssBlock, /position:absolute|position:fixed|z-index/, 'no overlay positioning in the strip');
+assert.match(cssBlock, /\.ssm-meter\{position:relative/, 'the meter anchors its own bubble');
+assert.match(cssBlock, /\.ssm-pop\{position:absolute;bottom:calc\(100% \+ 6px\)/, 'the bubble floats above its meter');
+assert.doesNotMatch(cssBlock, /position:fixed/, 'never fixed-positioned');
+
+// ---------------------------------------------------------------------------
+// Tap/hover bubble: touch taps toggle it, a tap elsewhere dismisses it.
+// ---------------------------------------------------------------------------
+
+const pops = (root) => find(root, (node) => String(node.props?.className ?? '').startsWith('ssm-pop'));
+const popText = (root) => pops(root).map((node) => node.textContent).join('|');
+
+currentSample = sample();
+globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => currentSample });
+await tickPolls();
+tree = await mini.renderLoop(render());
+meters = metersOf(tree);
+assert.equal(pops(tree).length, 0, 'no bubble before any interaction');
+
+// Tap (touch) on the CPU meter opens its bubble.
+meters[0].props.onPointerDown({ pointerType: 'touch', preventDefault() {} });
+tree = await mini.renderLoop(render());
+meters = metersOf(tree);
+assert.equal(pops(tree).length, 1, 'tap opens one bubble');
+assert.equal(popText(tree), 'ЦП — загрузка процессора 37.5% (ядер: 12)', 'bubble carries the CPU details');
+assert.equal(pops(tree)[0].props.className, 'ssm-pop ssm-pop0', 'first meter anchors left');
+
+// A second tap closes it.
+meters[0].props.onPointerDown({ pointerType: 'touch', preventDefault() {} });
+tree = await mini.renderLoop(render());
+meters = metersOf(tree);
+assert.equal(pops(tree).length, 0, 'second tap closes the bubble');
+
+// Tap on the disk meter, then a tap outside the strip, dismisses it.
+meters[2].props.onPointerDown({ pointerType: 'touch', preventDefault() {} });
+tree = await mini.renderLoop(render());
+meters = metersOf(tree);
+assert.equal(pops(tree).length, 1, 'disk bubble opens');
+assert.equal(pops(tree)[0].props.className, 'ssm-pop ssm-pop2', 'last meter anchors right');
+assert.match(popText(tree), /Диск — занято 90\.2%/, 'disk details shown');
+const outside = makeElement('div');
+fireDocument('pointerdown', outside);
+tree = await mini.renderLoop(render());
+meters = metersOf(tree);
+assert.equal(pops(tree).length, 0, 'tap outside dismisses the bubble');
+
+// Mouse hover still opens and closes the bubble.
+meters = metersOf(tree);
+meters[1].props.onPointerEnter();
+tree = await mini.renderLoop(render());
+meters = metersOf(tree);
+assert.equal(pops(tree).length, 1, 'hover opens the bubble');
+assert.match(popText(tree), /ОЗУ — память 62\.4%/, 'memory details shown');
+meters = metersOf(tree);
+meters[1].props.onPointerLeave();
+tree = await mini.renderLoop(render());
+assert.equal(pops(tree).length, 0, 'leaving the meter closes the bubble');
+
+// Escape closes an open bubble.
+meters = metersOf(tree);
+meters[0].props.onPointerDown({ pointerType: 'touch', preventDefault() {} });
+tree = await mini.renderLoop(render());
+meters = metersOf(tree);
+assert.equal(pops(tree).length, 1, 'bubble reopened');
+meters[0].props.onKeyDown({ key: 'Escape', preventDefault() {} });
+tree = await mini.renderLoop(render());
+assert.equal(pops(tree).length, 0, 'Escape closes the bubble');
 
 console.log('client smoke test passed');
